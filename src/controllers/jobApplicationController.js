@@ -90,12 +90,19 @@ export async function getJobApplications(req, res) {
       filter.institution = institution._id;
     }
 
-    if (role === "parent") {
-      filter.jobOwner = userId;
-    }
+   if (role === "parent") {
+  const job = await Job.findOne({
+    _id: jobId,
+    postedBy: userId,
+  });
+
+  if (!job) {
+    return res.status(403).json({ message: "Unauthorized" });
+  }
+}
 
     const applications = await JobApplication.find(filter)
-      .populate("tutor", "name email phone photo userId")
+      .populate("tutor", "_id name email phone photo")
       .populate("job", "title")
       .sort({ createdAt: -1 });
 
@@ -126,11 +133,13 @@ export async function getRecentApplications(req, res) {
 
     // ───────── PARENT ─────────
     if (role === "parent") {
-      filter.jobOwner = userId;
-    }
+  const jobs = await Job.find({ postedBy: userId }).select("_id");
+  const jobIds = jobs.map(j => j._id);
+  filter.job = { $in: jobIds };
+}
 
     const applications = await JobApplication.find(filter)
-      .populate("tutor", "name email phone photo userId")
+      .populate("tutor", "_id name email phone photo")
       .populate("job", "title")
       .sort({ createdAt: -1 })
       .limit(3);
@@ -169,10 +178,15 @@ export async function updateApplicationStatus(req, res) {
 
     // ───────── PARENT ─────────
     if (role === "parent") {
-      if (!application.jobOwner.equals(userId)) {
-        return res.status(403).json({ message: "Unauthorized" });
-      }
-    }
+  const job = await Job.findOne({
+    _id: application.job,
+    postedBy: userId,
+  });
+
+  if (!job) {
+    return res.status(403).json({ message: "Unauthorized" });
+  }
+}
 
     application.status = status;
     await application.save();

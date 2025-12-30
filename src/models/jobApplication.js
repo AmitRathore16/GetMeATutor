@@ -10,7 +10,7 @@ const jobApplicationSchema = new mongoose.Schema(
 
     tutor: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "TeacherProfile",
+      ref: "User",
       required: true,
       index: true,
     },
