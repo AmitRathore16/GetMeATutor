@@ -1,6 +1,6 @@
 import Job from "../models/Job.js";
 import Institution from "../models/Institution.js";
-import JobApplication from "../models/JobApplication.js";
+import JobApplication from "../models/jobApplication.js";
 import Parent from "../models/ParentProfile.js";
 
 export async function createJob(req, res) {
