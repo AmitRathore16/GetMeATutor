@@ -3,10 +3,6 @@ import { razorpayWebhook } from "../controllers/razorpayWebhook.controller.js";
 
 const router = express.Router();
 
-router.post(
-  "/razorpay",
-  express.raw({ type: "application/json" }),
-  razorpayWebhook
-);
+router.post("/razorpay", razorpayWebhook);
 
 export default router;

@@ -2,6 +2,7 @@
 import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
+import cors from "cors";
 import authRoutes from "./src/routes/authRoutes.js";
 import rateLimit from "express-rate-limit";
 import profileRoutes from "./src/routes/profileRoutes.js";
@@ -13,8 +14,15 @@ import parentRoutes from "./src/routes/parentRoutes.js";
 import paymentRoutes from "./src/routes/payment.routes.js";
 import webhookRoutes from "./src/routes/webhook.routes.js";
 const app = express();
-app.use("/webhook", webhookRoutes);
-app.use(express.json());
+app.use(cors({
+  origin: process.env.CORS_ORIGINS || '*',
+  credentials: true
+}));
+app.use(
+  "/webhooks",
+  express.raw({ type: "application/json" }),
+  webhookRoutes
+);app.use(express.json());
 // basic rate limiter for auth endpoints
 const authLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
@@ -24,7 +32,7 @@ const authLimiter = rateLimit({
 app.get("/", (req, res) => {
   res.send("Backend is running 🚀");
 });
-
+app.use("/api/payment", paymentRoutes);
 app.use("/auth", authLimiter, authRoutes);
 app.use("/profile", profileRoutes);
 app.use("/api/institution", institutionRoutes);
@@ -32,7 +40,6 @@ app.use("/search", searchRoutes);
 app.use("/jobs", jobRoutes);
 app.use("/applications", jobApplicationRoutes);
 app.use("/api/parent", parentRoutes);
-app.use("/api/payment", paymentRoutes);
 const start = async () => {
   try {
    await mongoose.connect(process.env.MONGODB_URI);
