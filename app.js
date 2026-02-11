@@ -10,7 +10,10 @@ import searchRoutes from "./src/routes/search.routes.js";
 import jobRoutes from "./src/routes/jobRoutes.js";
 import jobApplicationRoutes from "./src/routes/jobApplicationRoutes.js";
 import parentRoutes from "./src/routes/parentRoutes.js";
+import paymentRoutes from "./src/routes/payment.routes.js";
+import webhookRoutes from "./src/routes/webhook.routes.js";
 const app = express();
+app.use("/webhook", webhookRoutes);
 app.use(express.json());
 // basic rate limiter for auth endpoints
 const authLimiter = rateLimit({
@@ -28,7 +31,8 @@ app.use("/api/institution", institutionRoutes);
 app.use("/search", searchRoutes);
 app.use("/jobs", jobRoutes);
 app.use("/applications", jobApplicationRoutes);
-app.use("/api/parent",parentRoutes);
+app.use("/api/parent", parentRoutes);
+app.use("/api/payment", paymentRoutes);
 const start = async () => {
   try {
    await mongoose.connect(process.env.MONGODB_URI);
